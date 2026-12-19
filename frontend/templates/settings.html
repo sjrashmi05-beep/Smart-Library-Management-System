@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block body %}<h1>Settings</h1><form method="post" class="form">
+<label>Library name<input name="lib_name" value="{{S('lib_name')}}" required></label><label>Fine per day<input name="fine_per_day" type="number" step="0.5" min="0" value="{{S('fine_per_day')}}"></label>
+<label>Borrowing duration (days)<input name="loan_days" type="number" min="1" value="{{S('loan_days')}}"></label><label>Max books per member<input name="max_books" type="number" min="1" value="{{S('max_books')}}"></label>
+<label>New password (optional)<input name="new_password" type="password"></label><button class="g">Save settings</button></form>{% endblock %}

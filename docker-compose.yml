@@ -1,0 +1,26 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-smartlibrary}
+      MYSQL_USER: ${DB_USER:-library}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-library_pass}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+    volumes: [dbdata:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+  web:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-me}
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-smartlibrary}
+      DB_USER: ${DB_USER:-library}
+      DB_PASSWORD: ${DB_PASSWORD:-library_pass}
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  dbdata:

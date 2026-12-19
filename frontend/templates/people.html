@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block body %}<h1>{{ kind|capitalize }}</h1>
+{% if kind=='users' %}<form method="post" action="/users/add" class="form"><b>Add user</b><label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" minlength="6" required></label>
+<label>Role<select name="role"><option>admin</option><option>librarian</option><option selected>student</option></select></label><button class="g">Add user</button></form>{% endif %}
+<div class="card"><table><tr><th>Name</th><th>Email</th>{% if kind=='members' %}<th>Phone</th><th>Borrowed now</th><th>Unpaid fines</th>{% else %}<th>Role</th>{% endif %}<th>Status</th><th></th></tr>
+{% for r in rows %}{% set u = r.user if kind=='members' else r %}<tr><td>{{u.name}}</td><td>{{u.email}}</td>
+{% if kind=='members' %}<td>{{ r.phone or '-' }}</td><td>{{ r.issues|selectattr('returned','none')|list|length }}</td><td>{{ r.penalties|rejectattr('paid')|sum(attribute='amount') }}</td>
+{% else %}<td><form method="post" action="/users/{{u.id}}/role"><select name="role" onchange="this.form.submit()">{% for x in ['admin','librarian','student'] %}<option {{ 'selected' if u.role==x }}>{{x}}</option>{% endfor %}</select></form></td>{% endif %}
+<td><span class="b {{ 'g' if u.active else 'r' }}">{{ 'Active' if u.active else 'Deactivated' }}</span></td>
+<td><form method="post" action="/toggle/{{u.id}}"><button class="{{ 'r' if u.active else 'g' }}">{{ 'Deactivate' if u.active else 'Activate' }}</button></form></td></tr>{% endfor %}</table></div>{% endblock %}

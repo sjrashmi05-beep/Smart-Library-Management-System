@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block body %}<h1>Hello, {{m.user.name}}</h1>
+{% include '_rated.html' %}
+<div class="card"><h3>Borrowed books</h3><table><tr><th>Book</th><th>Issued</th><th>Return by</th><th>Status</th></tr>{% for i in m.issues|reverse %}<tr><td>{{i.book}}</td><td>{{i.issued}}</td><td>{{i.due}}</td><td><span class="b {{ 'g' if i.returned else ('r' if i.overdue else 'y') }}">{{ 'Returned ' ~ i.returned if i.returned else ('Overdue' if i.overdue else 'Borrowed') }}</span></td></tr>{% else %}<tr><td colspan="4">You have not borrowed any books yet.</td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Reservation history</h3><table>{% for r in m.reqs %}<tr><td>{{r.book}}</td><td>{{r.kind}}</td><td>{{r.status}}</td></tr>{% else %}<tr><td>No reservations.</td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Subscription</h3>{% for s in subs %}<p>{{s.plan}}: {{s.start}} to {{s.end}} ({{s.status}})</p>{% else %}<p>No plan assigned yet. Ask the librarian.</p>{% endfor %}</div>
+<div class="card"><h3>Penalties</h3><table>{% for p in m.penalties %}<tr><td>{{p.issue.book}}</td><td>{{ '%.0f'|format(p.amount) }}</td><td>{{ 'Paid' if p.paid else 'Unpaid' }}</td></tr>{% else %}<tr><td>No penalties.</td></tr>{% endfor %}</table></div>{% endblock %}

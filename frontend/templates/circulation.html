@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block body %}<h1>Books circulation</h1>
+<form method="post" class="form"><b>Issue a book</b><label>Member<select name="member_id">{% for m in members %}<option value="{{m.id}}">{{m}}</option>{% endfor %}</select></label>
+<label>Book<select name="book_id">{% for b in books %}<option value="{{b.id}}" {{ 'disabled' if b.available<1 }}>{{b}} ({{b.available}} left)</option>{% endfor %}</select></label><button class="g">Issue book</button></form>
+<div class="card"><table><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th><th>Fine</th><th></th></tr>
+{% for i in issues %}<tr><td>{{i.book}}</td><td>{{i.member}}</td><td>{{i.issued}}</td><td>{{i.due}}</td><td>{{ i.returned or '-' }}</td>
+<td><span class="b {{ 'g' if i.returned else ('r' if i.overdue else 'y') }}">{{ 'Returned' if i.returned else ('Overdue' if i.overdue else 'Issued') }}</span></td>
+<td>{{ '%.0f'|format(i.late_days*fine) if i.late_days else '-' }}</td>
+<td>{% if not i.returned %}<form method="post" action="/circulation/{{i.id}}/return"><button>Return</button></form>{% endif %}</td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in &middot; {{ lib }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}"></head><body>
+<div class="auth" id="auth" data-view="{{ 'register' if register else 'login' }}">
+  <div class="hero"><img src="{{ url_for('static', filename='img/login-library-tree.svg') }}" alt="A tree sculpture whose branches hold stacks of books">
+    <div class="hero-cap"><b>Every great story starts on a shelf.</b>Borrow, reserve and track books across your whole library in one place.</div></div>
+
+  <section class="panel"><div class="panel-in">
+    <div class="logo"><i><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg></i>{{ lib }}</div>
+    {% for c,t in get_flashed_messages(with_categories=true) %}<div class="alert {{c}}" role="alert">{{t}}</div>{% endfor %}
+
+    <div class="v-login">
+      <h1>Login to your Account</h1><p class="lead">Welcome back! Select method to log in:</p>
+      <div class="social">
+        <button type="button" data-social="Facebook"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path d="M13.4 21v-7.2h2.4l.4-2.8h-2.8V9.3c0-.8.3-1.4 1.4-1.4h1.5V5.4c-.3 0-1.1-.1-2.2-.1-2.2 0-3.7 1.300-3.7 3.800V11H8v2.800h2.400V21z" fill="#fff"/></svg>Facebook</button>
+        <button type="button" data-social="Google"><svg viewBox="0 0 24 24"><path fill="#4285f4" d="M22.500 12.200c0-.8-.1-1.500-.2-2.200H12v4.200h5.900a5 5 0 0 1-2.200 3.300v2.700h3.500c2.100-1.900 3.300-4.700 3.300-8z"/><path fill="#34a853" d="M12 23c3 0 5.400-1 7.200-2.700l-3.500-2.700c-1 .7-2.200 1.100-3.700 1.100-2.800 0-5.200-1.900-6.100-4.500H2.300v2.800A11 11 0 0 0 12 23z"/><path fill="#fbbc05" d="M5.900 14.200a6.600 6.600 0 0 1 0-4.300V7.100H2.300a11 11 0 0 0 0 9.900z"/><path fill="#ea4335" d="M12 5.400c1.600 0 3 .6 4.200 1.600l3.100-3.100A11 11 0 0 0 2.300 7.100l3.600 2.800C6.800 7.300 9.200 5.400 12 5.400z"/></svg>Google</button>
+      </div>
+      <div id="note" hidden></div>
+      <div class="or">or continue with email</div>
+      <form method="post" action="/login">
+        <label>Email address<input type="email" name="email" id="email" placeholder="Enter your email" autocomplete="username" required></label>
+        <label>Password<span class="pw"><input type="password" name="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="button" class="eye" data-eye="password" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <div class="row"><label class="chk"><input type="checkbox" name="remember" checked>Remember me</label><button type="button" class="linkbtn" data-forgot>Forgot password?</button></div>
+        <button class="go">Login</button>
+      </form>
+      <p class="switch">New on our platform? <button type="button" class="linkbtn" data-view-to="register">Create an account</button></p>
+      <div class="demo">Demo accounts (click to fill):<div>
+        <button type="button" data-fill="admin@library.com|admin123">Admin</button><button type="button" data-fill="librarian@library.com|librarian123">Librarian</button><button type="button" data-fill="aarav@student.com|student123">Student</button></div></div>
+    </div>
+
+    <div class="v-register">
+      <h1>Create your account</h1><p class="lead">Join the library to borrow, reserve and track books.</p>
+      <form method="post" action="/register">
+        <label>Full name<input type="text" name="name" placeholder="Your full name" autocomplete="name" required></label>
+        <label>Email address<input type="email" name="email" placeholder="you@example.com" autocomplete="email" required></label>
+        <label>Phone (optional)<input type="tel" name="phone" placeholder="Mobile number" autocomplete="tel"></label>
+        <label>Password<span class="pw"><input type="password" name="password" id="password2" placeholder="At least 6 characters" minlength="6" autocomplete="new-password" required>
+          <button type="button" class="eye" data-eye="password2" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+        <button class="go">Create account</button>
+      </form>
+      <p class="switch">Already have an account? <button type="button" class="linkbtn" data-view-to="login">Login</button></p>
+    </div>
+  </div></section>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('auth'), note=document.getElementById('note');
+  function say(t){note.textContent=t;note.hidden=false}
+  document.querySelectorAll('[data-view-to]').forEach(function(b){b.addEventListener('click',function(){box.dataset.view=b.dataset.viewTo;note.hidden=true})});
+  document.querySelectorAll('[data-eye]').forEach(function(b){b.addEventListener('click',function(){var i=document.getElementById(b.dataset.eye),s=i.type==='password';i.type=s?'text':'password';b.setAttribute('aria-label',s?'Hide password':'Show password')})});
+  document.querySelectorAll('[data-social]').forEach(function(b){b.addEventListener('click',function(){say(b.dataset.social+' sign-in is a design placeholder and is not connected in this demo. Please use email and password.')})});
+  var f=document.querySelector('[data-forgot]'); if(f) f.addEventListener('click',function(){say('Password reset by email is not set up in this demo. Please ask the library admin to help you.')});
+  document.querySelectorAll('[data-fill]').forEach(function(b){b.addEventListener('click',function(){var p=b.dataset.fill.split('|');document.getElementById('email').value=p[0];document.getElementById('password').value=p[1]})});
+})();
+</script></body></html>

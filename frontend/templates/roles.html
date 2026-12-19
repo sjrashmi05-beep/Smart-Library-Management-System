@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block body %}<h1>Roles &amp; permissions</h1><div class="card"><table><tr><th>Area</th><th>Admin</th><th>Librarian</th><th>Student</th></tr>
+{% for a,x,y,z in [('Books (view/search)',1,1,1),('Books (add/edit/delete)',1,1,0),('Circulation',1,1,0),('Book requests (approve)',1,1,0),('Book requests (create)',0,0,1),('Members',1,1,0),('Authors &amp; publishers',1,1,0),('Plans',1,0,0),('Subscriptions',1,1,0),('Penalties',1,1,0),('Users, roles, settings',1,0,0)] %}
+<tr><td>{{a|safe}}</td>{% for v in (x,y,z) %}<td><span class="b {{ 'g' if v else 'r' }}">{{ 'Yes' if v else 'No' }}</span></td>{% endfor %}</tr>{% endfor %}</table></div>{% endblock %}

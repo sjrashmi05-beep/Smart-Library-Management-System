@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block body %}<h1>{{c.title}}</h1>
+<form class="bar"><input name="q" value="{{s}}" placeholder="Search">{% if ent=='books' %}<select name="cat"><option value="">All categories</option>{% for x in cats %}<option value="{{x.id}}" {{ 'selected' if cat==x.id|string }}>{{x}}</option>{% endfor %}</select>{% endif %}<button>Search</button>
+{% if ent=='books' and can %}<a class="btn grey" href="/categories">Manage categories</a>{% endif %}</form>
+{% if can %}<form method="post" action="/{{ent}}/save" enctype="multipart/form-data" class="form"><b>{{ 'Edit' if edit else 'Add' }} record</b>{% if edit %}<input type="hidden" name="id" value="{{edit.id}}">{% endif %}
+{% for n,l,t in c.fields %}<label>{{l}}{% if t.startswith('fk:') %}<select name="{{n}}">{% for o in opts[n] %}<option value="{{o.id}}" {{ 'selected' if edit and edit[n]==o.id }}>{{o}}</option>{% endfor %}</select>
+{% elif t=='file' %}<input type="file" name="{{n}}" accept="image/*">{% else %}<input name="{{n}}" type="{{t}}" min="0" value="{{ edit[n] if edit and edit[n] is not none else '' }}">{% endif %}</label>{% endfor %}
+<button class="g">Save</button>{% if edit %}<a class="btn grey" href="/{{ent}}">Cancel</a>{% endif %}</form>{% endif %}
+<div class="card"><table><tr>{% for h in c.cols %}<th>{{ '' if h=='cover' else h|replace('_',' ')|capitalize }}</th>{% endfor %}{% if can %}<th></th>{% endif %}</tr>
+{% for r in rows %}<tr>{% for h in c.cols %}{% set v=r[h] %}<td>{% if h=='cover' %}<img class="c" src="{{ r.cover_url }}" alt="">
+{% elif h=='rating' %}{{ stars(v) }}{% elif h=='available' %}<span class="b {{ 'g' if v>0 else 'r' }}">{{ v ~ ' available' if v>0 else 'Unavailable' }}</span>{% elif h=='status' %}<span class="b {{ 'g' if v=='Active' else 'r' }}">{{v}}</span>{% else %}{{v}}{% endif %}</td>{% endfor %}
+{% if can %}<td><a class="btn" href="?edit={{r.id}}">Edit</a> <form method="post" action="/{{ent}}/{{r.id}}/delete" onsubmit="return confirm('Delete this record?')"><button class="del">Delete</button></form></td>{% endif %}</tr>
+{% else %}<tr><td colspan="9">Nothing found. {{ 'Add the first record above.' if can }}</td></tr>{% endfor %}</table></div>{% endblock %}

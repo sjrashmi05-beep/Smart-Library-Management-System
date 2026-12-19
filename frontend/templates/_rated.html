@@ -1,0 +1,7 @@
+<div class="card"><div class="card-h"><h3>Top Rated Books</h3><a class="lnk" href="/books">View all books</a></div>
+<div class="rated">{% for b in top_rated %}<div class="rb">
+  <div class="rb-c"><img class="cover" loading="lazy" src="{{ b.cover_url }}" alt="Cover of {{ b.title }}"><span class="badge-r">&#9733; {{ '%.1f'|format(b.rating) }}</span></div>
+  <b class="rb-t">{{ b.title }}</b><small>{{ b.author }}</small>
+  <span class="avail {{ 'on' if b.available>0 }}">{{ b.available ~ ' available' if b.available>0 else 'All copies out' }}</span>
+  {% if user.role=='student' %}<form method="post" action="/requests/new"><input type="hidden" name="book_id" value="{{ b.id }}"><button class="sm">{{ 'Request' if b.available>0 else 'Reserve' }}</button></form>{% endif %}
+</div>{% else %}<p>No rated books yet.</p>{% endfor %}</div></div>

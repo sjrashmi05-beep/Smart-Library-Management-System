@@ -1,0 +1,55 @@
+{% extends 'base.html' %}{% block body %}
+<div class="pg-h"><div><h1>Overview</h1><p class="sub">{{ greet }}, {{ user.name.split()[0] }}. Here is what is happening in your library today.</p></div></div>
+
+<div class="stats">{% for l,v,c,i,sub in stats %}<div class="card stat {{c}}"><span class="si">{{ ico(i) }}</span><div><span class="sl">{{l}}</span><b>{{v}}</b><small>{{sub}}</small></div></div>{% endfor %}</div>
+
+<div class="g3">
+  <div class="card"><div class="card-h"><h3>Most Borrowed Categories</h3><span class="chip">All time</span></div>
+    <div class="donut-row"><div class="donut"><canvas id="chCats" aria-label="Borrows by category"></canvas></div>
+      <ul class="legend">{% for c in cats %}<li><i class="dot d{{ loop.index0 }}"></i><span>{{ c.name }}</span><b>{{ c.pct }}%</b></li>{% else %}<li>No borrowing yet.</li>{% endfor %}</ul></div></div>
+
+  <div class="card"><div class="card-h"><h3>Top Borrowed Books</h3><span class="chip">All time</span></div>
+    <div class="car" id="car">{% for t in top_books %}{% set b=t.book %}
+      <article class="slide {{ 'on' if loop.first }}"><div class="cv-wrap"><span class="rank">#{{ loop.index }}</span><img class="cover" src="{{ b.cover_url }}" alt="Cover of {{ b.title }}"></div>
+        <div class="sl-info"><span class="tag">{{ b.category }}</span><h4>{{ b.title }}</h4><p class="by">{{ b.author }}</p><p class="rt">{{ stars(b.rating) }}</p>
+          <div class="kv"><span><b>{{ t.count }}</b> borrows</span><span><b>{{ b.available }}</b>/{{ b.quantity }} copies in</span></div>
+          <a class="btn sm" href="/books?q={{ b.title|urlencode }}">View in catalogue</a></div></article>{% else %}<p>No borrowing yet.</p>{% endfor %}
+      {% if top_books|length > 1 %}<div class="car-nav"><button type="button" class="ghost" data-dir="-1" aria-label="Previous book">&lsaquo;</button><span class="dots">{% for t in top_books %}<i class="{{ 'on' if loop.first }}"></i>{% endfor %}</span><button type="button" class="ghost" data-dir="1" aria-label="Next book">&rsaquo;</button></div>{% endif %}
+    </div></div>
+
+  <div class="card"><div class="card-h"><h3>Top Authors</h3><a class="lnk" href="/authors">All authors</a></div>
+    <ul class="authors">{% for a in authors %}<li><span class="av lg a{{ loop.index0 }}">{{ a.name[:1] }}</span><div><b>{{ a.name }}</b><small>{{ a.books }} book{{ '' if a.books==1 else 's' }} &middot; {{ a.count }} borrows</small></div><span class="medal">{{ ico('star') }}</span></li>{% else %}<li>No data yet.</li>{% endfor %}</ul></div>
+</div>
+
+{% include '_rated.html' %}
+
+<div class="g3b">
+  <div class="card"><div class="card-h"><div><h3>Fines Collected</h3><p class="big">&#8377;{{ '%.0f'|format(paid_total) }} <small>all time</small></p></div><span class="chip">Last 6 weeks</span></div><div class="chart-box"><canvas id="chFines"></canvas></div></div>
+  <div class="card"><div class="card-h"><h3>Borrowed vs Returned</h3><span class="chip">Last 14 days</span></div><div class="chart-box"><canvas id="chTrend"></canvas></div></div>
+  <div class="card"><div class="card-h"><h3>Stock Overview</h3></div>
+    <div class="gauge"><canvas id="chStock"></canvas><div class="gauge-c"><b>{{ total }}</b><small>Total books</small></div></div>
+    <ul class="legend two"><li><i class="dot d0"></i><span>Available</span><b>{{ avail }}</b></li><li><i class="dot d1"></i><span>Issued</span><b>{{ issued - overdue }}</b></li><li><i class="dot d3"></i><span>Overdue</span><b>{{ overdue }}</b></li></ul></div>
+</div>
+
+<div class="g2">
+  <div class="card"><div class="card-h"><h3>Overdue Items Summary</h3><a class="lnk" href="/penalties">All penalties</a></div>
+    <table><tr><th>Borrower</th><th>Book</th><th>Days late</th><th>Fine so far</th><th></th></tr>
+    {% for i in overdue_rows %}<tr><td><span class="who2"><span class="av">{{ i.member.user.name[:1] }}</span>{{ i.member }}</span></td>
+      <td><span class="who2"><img class="mini" src="{{ i.book.cover_url }}" alt="">{{ i.book }}</span></td><td>{{ i.late_days }} days</td><td>&#8377;{{ '%.0f'|format(i.late_days*fine) }}</td>
+      <td><form method="post" action="/overdue/{{ i.id }}/notify"><button class="outline sm">Notify</button></form></td></tr>
+    {% else %}<tr><td colspan="5" class="empty">Nothing is overdue. Nice work.</td></tr>{% endfor %}</table></div>
+  <div class="card"><div class="card-h"><h3>Recent Activities</h3></div>
+    <ul class="acts">{% for a in logs %}<li><span class="ai">{{ ico('clock') }}</span><div><span>{{ a.text }}</span><small>{{ a.created.strftime('%d %b, %H:%M') }}</small></div></li>{% else %}<li>No activity yet.</li>{% endfor %}</ul>
+    {% if notes %}<h3 class="sub-h">Notifications</h3><ul class="acts">{% for n in notes %}<li><span class="ai warn">{{ ico('bell') }}</span><div><span>{{ n.text }}</span><small>{{ n.created.strftime('%d %b, %H:%M') }}</small></div></li>{% endfor %}</ul>{% endif %}</div>
+</div>
+
+<div class="card"><div class="card-h"><h3>Recent Books Circulation</h3><a class="lnk" href="/circulation">Open circulation</a></div>
+  <table><tr><th>Book</th><th>Author</th><th>Publisher</th><th>Member</th><th>Issue progress</th><th>Status</th></tr>
+  {% for i in recent %}<tr><td><span class="who2"><img class="mini" src="{{ i.book.cover_url }}" alt="">{{ i.book.title }}</span></td><td>{{ i.book.author }}</td><td>{{ i.book.publisher }}</td><td>{{ i.member }}</td>
+  <td><div class="bar-p"><i class="{{ 'late' if i.overdue }}" style="width:{{ i.progress }}%"></i></div></td>
+  <td><span class="b {{ 'g' if i.returned else ('r' if i.overdue else 'y') }}">{{ 'Returned' if i.returned else ('Overdue' if i.overdue else 'Issued') }}</span></td></tr>{% endfor %}</table></div>
+
+<script type="application/json" id="dash-data">{{ chart|tojson }}</script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}

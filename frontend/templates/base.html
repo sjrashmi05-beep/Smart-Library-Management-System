@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ lib }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+{% if user %}
+<aside id="side" aria-label="Main navigation">
+  <a class="brand" href="/"><span class="logo">{{ ico('book') }}</span><span>{{ lib }}</span></a>
+  {% set ns = namespace(g='') %}
+  {% for u,l,i,g in nav %}{% if g != ns.g %}{% set ns.g = g %}<div class="grp">{{ g }}</div>{% endif %}
+  <a href="{{u}}" class="nv {{ 'on' if request.path==u }}">{{ ico(i) }}<span>{{l}}</span></a>{% endfor %}
+  <div class="sb-user"><span class="av">{{ user.name[:1] }}</span><div><b>{{ user.name }}</b><small>{{ user.email }}</small></div></div>
+</aside>
+<div class="scrim" onclick="document.body.classList.remove('nav-open')"></div>
+<header class="top">
+  <button class="burger" aria-label="Open menu" onclick="document.body.classList.toggle('nav-open')">{{ ico('grid') }}</button>
+  <form class="search" action="/books" role="search">{{ ico('search') }}<input name="q" placeholder="Search books, authors or ISBN" aria-label="Search books"></form>
+  <div class="top-r">
+    {% if user.role in ('admin','librarian') %}
+    <a class="btn add" href="{{ '/users' if user.role=='admin' else '/members' }}">{{ ico('plus') }}<span>Add Member</span></a>
+    <details class="bell"><summary aria-label="Notifications">{{ ico('bell') }}{% if bell %}<i></i>{% endif %}</summary>
+      <div class="pop"><b>Notifications</b>{% for n in bell %}<p>{{ n.text }}<small>{{ n.created.strftime('%d %b, %H:%M') }}</small></p>{% else %}<p>No notifications.</p>{% endfor %}</div></details>
+    {% endif %}
+    <span class="chip-user"><span class="av">{{ user.name[:1] }}</span><span class="who"><b>{{ user.name }}</b><small>{{ user.role|capitalize }}</small></span></span>
+  </div>
+</header>
+{% endif %}
+<main class="{{ '' if user else 'solo' }}">
+{% for c,t in get_flashed_messages(with_categories=true) %}<div class="flash {{c}}">{{t}}</div>{% endfor %}
+{% block body %}{% endblock %}</main></body></html>

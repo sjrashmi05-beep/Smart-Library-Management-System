@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block body %}<div class="card"><h1>{{ e.code }} {{ e.name }}</h1><p>{{ 'You do not have permission to open this page.' if e.code==403 else 'That page does not exist.' }}</p><a class="btn" href="/">Back to start</a></div>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block body %}<h1>Book requests</h1>
+{% if user.role=='student' %}<form method="post" action="/requests/new" class="form"><label>Book<select name="book_id">{% for b in books %}<option value="{{b.id}}">{{b}} ({{ 'available' if b.available>0 else 'reserve only' }})</option>{% endfor %}</select></label><button>Request or reserve</button></form>{% endif %}
+<div class="card"><table><tr><th>Book</th><th>Member</th><th>Type</th><th>Date</th><th>Status</th>{% if user.role!='student' %}<th></th>{% endif %}</tr>
+{% for r in rows %}<tr><td>{{r.book}}</td><td>{{r.member}}</td><td>{{ 'Reservation' if r.kind=='reserve' else 'Request' }}</td><td>{{ r.created.strftime('%d %b %Y') }}</td>
+<td><span class="b {{ {'approved':'g','available':'g','rejected':'r'}.get(r.status,'y') }}">{{ 'Ready to borrow' if r.status=='available' else r.status|capitalize }}</span></td>
+{% if user.role!='student' %}<td>{% if r.status=='pending' %}<form method="post" action="/requests/{{r.id}}/approve"><button class="g">Approve</button></form> <form method="post" action="/requests/{{r.id}}/reject"><button class="r">Reject</button></form>{% endif %}</td>{% endif %}</tr>
+{% else %}<tr><td colspan="6">No requests yet.</td></tr>{% endfor %}</table></div>{% endblock %}
