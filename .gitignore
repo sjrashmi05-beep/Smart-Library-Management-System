@@ -3,4 +3,7 @@ __pycache__/
 *.db
 frontend/static/uploads/*
 !frontend/static/uploads/.gitkeep
+<<<<<<< HEAD
 venv/
+=======
+>>>>>>> c6a5eb7046e843253dfc178bfcc33bbdf0bd7d7e
